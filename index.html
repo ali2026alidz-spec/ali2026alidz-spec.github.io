@@ -300,4 +300,40 @@ document.getElementById('share').onclick=async()=>{
   else{await navigator.clipboard.writeText(text);alert('تم نسخ النتيجة، الصقها أين تريد.')}
  }catch(e){if(e.name!=='AbortError')prompt('انسخ النتيجة:',text)}
 };
+</script><script>
+(()=>{
+ const hero=document.getElementById('average').closest('section');
+ const note=document.createElement('div');note.style.cssText='font-weight:800;margin:6px 0';
+ document.getElementById('average').after(note);
+ const grade=()=>{const v=parseFloat(document.getElementById('average').textContent);
+  const t=!Number.isFinite(v)?'':v>=18?'🏆 امتياز، ممتاز!':v>=15?'🌟 تهنئة، واصل!':v>=14?'👏 تشجيع، راك مليح':v>=12?'📜 لوحة شرف':v>=10?'✅ مقبول، تقدر تزيد':'💪 ما تيأسش، تقدر تدير خير';
+  if(note.textContent!==t)note.textContent=t};
+ new MutationObserver(grade).observe(document.getElementById('average'),{childList:true,characterData:true,subtree:true});grade();
+
+ const card=document.createElement('section');card.className='card';
+ card.innerHTML='<h2>🗓️ جدول الفروض والاختبارات</h2><label for="exName">المادة</label><input id="exName" placeholder="مثلاً: اختبار الرياضيات"><label for="exDate">التاريخ</label><input id="exDate" type="date"><button class="primary" id="exAdd" type="button" style="margin-top:10px">＋ إضافة موعد</button><div id="exList"></div>';
+ hero.after(card);
+ const K='hesab-exams';let list=[];
+ try{list=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
+ const box=card.querySelector('#exList');
+ const save=()=>{try{localStorage.setItem(K,JSON.stringify(list))}catch(e){}};
+ function draw(){
+  box.textContent='';const now=new Date();const today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+  list.sort((a,b)=>a.date.localeCompare(b.date)).forEach((x,i)=>{
+   const d=Math.round((Date.parse(x.date)-today)/864e5);
+   const row=document.createElement('div');row.className='resultline';
+   const t=document.createElement('span');t.textContent=x.name+' • '+x.date;
+   const l=document.createElement('strong');l.textContent=d<0?'فات':d===0?'اليوم':d===1?'غدوة':'باقي (أيام): '+d;
+   if(d>=0&&d<=3)l.style.color='#ef4444';
+   const b=document.createElement('button');b.type='button';b.className='remove';b.textContent='حذف';
+   b.onclick=()=>{list.splice(i,1);save();draw()};
+   row.append(t,l,b);box.appendChild(row)});
+ }
+ card.querySelector('#exAdd').onclick=()=>{
+  const n=card.querySelector('#exName'),d=card.querySelector('#exDate');
+  if(!n.value.trim()||!d.value){alert('اكتب المادة واختار التاريخ.');return}
+  list.push({name:n.value.trim(),date:d.value});save();draw();n.value='';d.value='';
+ };
+ draw();
+})();
 </script></body></html>
