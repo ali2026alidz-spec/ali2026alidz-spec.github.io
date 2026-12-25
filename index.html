@@ -406,4 +406,20 @@ document.getElementById('share').onclick=async()=>{
  b.onclick=async()=>{if(!ev)return;await ev.prompt();ev=null;b.hidden=true};
  addEventListener('appinstalled',()=>card.remove());
 })();
+</script><script>
+(()=>{
+ const main=document.querySelector('main');
+ const all=[...main.querySelectorAll(':scope > section')];
+ const by=t=>all.find(s=>(s.querySelector('h2,summary')||{}).textContent?.includes(t));
+ const hero=document.getElementById('average').closest('section');
+ [by('معلومات الفصل'),by('المواد والمعاملات'),hero,by('لوحة النتائج'),by('تطور المعدل'),by('المعدل السنوي'),by('الفروض'),by('عداد العطلة'),by('أحتاجه'),by('تحسين المعدل'),by('النسخ'),by('تثبت التطبيق')]
+  .forEach(s=>s&&main.appendChild(s));
+ main.querySelectorAll(':scope > p, :scope > footer').forEach(x=>main.appendChild(x));
+ [by('أحتاجه'),by('تحسين المعدل')].forEach(s=>{
+  const h=s&&s.querySelector('h2');if(!h)return;
+  const d=document.createElement('details'),m=document.createElement('summary');
+  m.style.cssText='cursor:pointer;font-weight:800;font-size:17px';m.textContent=h.textContent;h.remove();
+  d.append(m,...s.childNodes);s.appendChild(d);
+ });
+})();
 </script></body></html>
