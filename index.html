@@ -395,4 +395,15 @@ document.getElementById('share').onclick=async()=>{
  }
  tick();setInterval(tick,3600000);
 })();
+</script><script>
+(()=>{
+ if(matchMedia('(display-mode: standalone)').matches)return;
+ const card=document.createElement('section');card.className='card';
+ card.innerHTML='<details><summary style="font-weight:800;cursor:pointer">📲 كيفاش تثبت التطبيق</summary><p class="hint">1. حل الرابط في Chrome.<br>2. اضغط ⋮ (الثلاث نقاط).<br>3. اختار «إضافة إلى الشاشة الرئيسية» ولا «تثبيت التطبيق».<br>4. اضغط «تثبيت».</p><button class="primary" id="inst" type="button" hidden>ثبّت دروك</button></details>';
+ document.querySelector('section.card').before(card);
+ let ev;const b=card.querySelector('#inst');
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;b.hidden=false});
+ b.onclick=async()=>{if(!ev)return;await ev.prompt();ev=null;b.hidden=true};
+ addEventListener('appinstalled',()=>card.remove());
+})();
 </script></body></html>
