@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" translate="no">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#172554"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><title>حساب المعدل - النسخة السادسة</title>
 <style>
 :root{--blue:#2563eb;--bg:#f3f6fc;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--card:#fff;--soft:#f8fafc;--field:#fff;--shadow:#0f172a08}
@@ -61,6 +61,7 @@ footer{text-align:center;color:#94a3b8;font-size:11px}.success-note{padding:11px
 </section>
 <section class="card heroresult" aria-live="polite">
 <small id="resultTitle">معدل الفصل الأول</small><div class="big" id="average">— / 20</div>
+<button class="soft" id="share" type="button" style="margin:8px 0">📤 شارك معدلك</button>
 <div id="status" style="font-size:12px;color:#64748b">أدخل علامات المواد ثم اضغط على زر الحساب</div>
 <div class="substats"><div class="stat"><small>عدد المواد المحتسبة</small><b id="count">0</b></div><div class="stat"><small>مجموع المعاملات</small><b id="coefs">0</b></div></div>
 </section>
@@ -281,4 +282,22 @@ $('subjects').addEventListener('click',e=>{let id=e.target.dataset.del;if(id){su
 try{applyTheme(localStorage.getItem(themeStore)==='dark')}catch(e){applyTheme(false)}
 load();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script><script>
+function paint(){
+ const color=n=>Number.isFinite(n)?(n<10?'#ef4444':'#16a34a'):'';
+ document.querySelectorAll('#average,[id^="avg-"]').forEach(el=>el.style.color=color(parseFloat(el.textContent)));
+ document.querySelectorAll('input[data-k="quiz"],input[data-k="activity"],input[data-k="exam"]').forEach(el=>el.style.color=color(el.value===''?NaN:Number(el.value)));
+}
+new MutationObserver(paint).observe(document.body,{childList:true,subtree:true,characterData:true});
+document.addEventListener('input',paint);
+paint();
+document.getElementById('share').onclick=async()=>{
+ const v=parseFloat(document.getElementById('average').textContent);
+ if(!Number.isFinite(v)){alert('احسب المعدل أولاً.');return}
+ const text=document.getElementById('resultTitle').textContent+': '+v.toFixed(2)+' / 20 📚\nاحسب معدلك من هنا: https://ali2026alidz-spec.github.io';
+ try{
+  if(navigator.share){await navigator.share({text})}
+  else{await navigator.clipboard.writeText(text);alert('تم نسخ النتيجة، الصقها أين تريد.')}
+ }catch(e){if(e.name!=='AbortError')prompt('انسخ النتيجة:',text)}
+};
 </script></body></html>
