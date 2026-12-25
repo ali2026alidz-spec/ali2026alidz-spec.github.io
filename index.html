@@ -375,4 +375,24 @@ document.getElementById('share').onclick=async()=>{
  });
  document.querySelector('header').after(nav);
 })();
+</script><script>
+(()=>{
+ const card=document.createElement('section');card.className='card';
+ card.innerHTML='<h2>🏖️ عداد العطلة</h2><div class="big" id="holNum" style="text-align:center"></div><p class="hint" id="holText" style="text-align:center"></p>';
+ document.querySelector('section.card').before(card);
+ const day=s=>Date.parse(s);
+ // رزنامة وزارة التربية 2026-2027: [بداية العطلة، الدخول، الاسم]
+ const H=[['2026-12-17','2027-01-03','عطلة الشتاء'],['2027-03-18','2027-04-04','عطلة الربيع']];
+ function tick(){
+  const n=new Date(),t=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate());
+  let num='',text='';
+  const h=H.find(x=>t<day(x[1]));
+  if(h&&t>=day(h[0])){num=(day(h[1])-t)/864e5;text='راك في '+h[2]+' 🎉 هذا عدد الأيام اللي بقات للدخول'}
+  else if(h){num=(day(h[0])-t)/864e5;text=num===0?'':'يوم باقي على '+h[2]}
+  else if(t<day('2027-05-23')){num=(day('2027-05-23')-t)/864e5;text='يوم باقي على اختبارات الفصل الثالث، ومن بعدها العطلة الصيفية ☀️'}
+  else{num='☀️';text='بالتوفيق، وعطلة صيفية سعيدة'}
+  document.getElementById('holNum').textContent=num;document.getElementById('holText').textContent=text;
+ }
+ tick();setInterval(tick,3600000);
+})();
 </script></body></html>
