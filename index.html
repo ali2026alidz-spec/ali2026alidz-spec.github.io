@@ -362,4 +362,17 @@ document.getElementById('share').onclick=async()=>{
   file.value='';
  };
 })();
+</script><script>
+(()=>{
+ const nav=document.createElement('nav');
+ nav.style.cssText='position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;padding:8px;background:#142b4b';
+ const sec=id=>document.getElementById(id).closest('section');
+ [['📘 المواد',()=>sec('subjects')],['📊 النتيجة',()=>sec('average')],['🗓️ المواعيد',()=>sec('exList')],['🏆 السنوي',()=>sec('annual1')],['💾 النسخ',()=>sec('bkSave')]].forEach(([name,target])=>{
+  const b=document.createElement('button');b.type='button';b.textContent=name;
+  b.style.cssText='flex:0 0 auto;background:#ffffff22;color:#fff;border:0;border-radius:10px;padding:9px 12px;font:inherit';
+  b.onclick=()=>{const t=target();t.style.scrollMarginTop=nav.offsetHeight+8+'px';t.scrollIntoView({behavior:'smooth'})};
+  nav.appendChild(b);
+ });
+ document.querySelector('header').after(nav);
+})();
 </script></body></html>
