@@ -336,4 +336,30 @@ document.getElementById('share').onclick=async()=>{
  };
  draw();
 })();
+</script><script>
+(()=>{
+ const card=document.createElement('section');card.className='card';
+ card.innerHTML='<h2>💾 النسخ الاحتياطي</h2><p class="hint">احفظ علاماتك ومواعيدك في ملف، وارجعهم وقت ما تحب.</p><div class="actions"><button class="primary" id="bkSave" type="button">حفظ نسخة</button><button class="soft" id="bkLoad" type="button">استرجاع نسخة</button></div><input type="file" id="bkFile" accept=".json,application/json" hidden>';
+ [...document.querySelectorAll('section.card')].pop().after(card);
+ const file=card.querySelector('#bkFile');
+ card.querySelector('#bkSave').onclick=()=>{
+  const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);data[k]=localStorage.getItem(k)}
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'hesab',data})],{type:'application/json'}));
+  a.download='hesab-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+ };
+ card.querySelector('#bkLoad').onclick=()=>file.click();
+ file.onchange=async()=>{
+  try{
+   const b=JSON.parse(await file.files[0].text());
+   if(b.app!=='hesab'||!b.data)throw 0;
+   if(confirm('العلامات الحالية تتعوض بالنسخة. تكمل؟')){
+    for(const [k,v] of Object.entries(b.data))if(typeof v==='string')localStorage.setItem(k,v);
+    location.reload();
+   }
+  }catch(e){alert('هذا الملف ماشي نسخة صحيحة.')}
+  file.value='';
+ };
+})();
 </script></body></html>
