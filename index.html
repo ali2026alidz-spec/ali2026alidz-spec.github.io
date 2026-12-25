@@ -422,4 +422,74 @@ document.getElementById('share').onclick=async()=>{
   d.append(m,...s.childNodes);s.appendChild(d);
  });
 })();
+</script><script>
+(()=>{
+ const card=document.createElement('section');card.className='card';
+ card.innerHTML='<h2>⏱️ مؤقت المراجعة</h2><p class="hint" id="pmMode" style="text-align:center"></p><div class="big" id="pmTime" style="text-align:center;direction:ltr"></div><div class="actions"><button class="primary" id="pmGo" type="button">ابدأ</button><button class="soft" id="pmReset" type="button">إعادة</button></div>';
+ document.getElementById('successPlanner').before(card);
+ const $=id=>card.querySelector('#'+id);
+ let rest=false,left=1500,end=0,timer=null;
+ function show(){
+  $('pmTime').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+  $('pmMode').textContent=rest?'☕ راحة 5 دقايق':'📖 مراجعة 25 دقيقة';
+  $('pmGo').textContent=timer?'توقف':'ابدأ';
+ }
+ function stop(){clearInterval(timer);timer=null}
+ function tick(){
+  left=Math.max(0,Math.round((end-Date.now())/1000));
+  if(!left){stop();const wasRest=rest;rest=!rest;left=rest?300:1500;show();
+   if(navigator.vibrate)navigator.vibrate([500,200,500]);
+   alert(wasRest?'كملت الراحة، ارجع تقرا 📖':'برافو! ارتاح 5 دقايق ☕');return}
+  show();
+ }
+ $('pmGo').onclick=()=>{if(timer){stop()}else{end=Date.now()+left*1000;timer=setInterval(tick,500)}show()};
+ $('pmReset').onclick=()=>{stop();rest=false;left=1500;show()};
+ show();
+})();
+</script><script>
+(()=>{
+ const card=document.createElement('section');card.className='card';
+ card.innerHTML='<h2>💡 على واش تركز؟</h2><div id="tipList"></div>';
+ document.getElementById('average').closest('section').after(card);
+ const root=document.getElementById('subjects'),list=card.querySelector('#tipList');
+ function draw(){
+  const rows=[...root.querySelectorAll('.subject')].map(el=>{
+   const v=k=>{const x=el.querySelector('[data-k="'+k+'"]').value;return x===''?NaN:Number(x)};
+   return {name:el.querySelector('[data-k="name"]').value,quiz:v('quiz'),act:v('activity'),exam:v('exam'),coef:v('coef')};
+  });
+  const total=rows.reduce((t,r)=>t+(r.coef>0?r.coef:0),0);
+  const best=rows.filter(r=>[r.quiz,r.act,r.exam].every(n=>n>=0&&n<=20)&&r.coef>0&&r.exam<20)
+   .map(r=>{const add=Math.min(2,20-r.exam);return {...r,add,gain:add/2*r.coef/total,avg:(r.quiz+r.act+2*r.exam)/4}})
+   .sort((a,b)=>b.gain-a.gain||a.avg-b.avg).slice(0,3);
+  list.textContent='';
+  const line=t=>{const p=document.createElement('p');p.className='hint';p.textContent=t;list.appendChild(p)};
+  if(!best.length){line('دخل علاماتك باش تبانلك النصيحة.');return}
+  best.forEach((r,i)=>line((i+1)+'. '+r.name+': إذا زدت '+r.add+' (نقاط) في الاختبار، يطلع معدلك بـ '+r.gain.toFixed(2)));
+ }
+ root.addEventListener('input',draw);
+ new MutationObserver(draw).observe(root,{childList:true});
+ draw();
+})();
+</script><script>
+(()=>{
+ const sound=good=>{try{const a=new (window.AudioContext||window.webkitAudioContext)();
+  (good?[523,659,784,1047]:[330,262]).forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.value=.12;o.connect(g);g.connect(a.destination);o.start(a.currentTime+i*.15);o.stop(a.currentTime+i*.15+.14)});
+  setTimeout(()=>a.close(),1200)}catch(e){}};
+ const party=()=>{for(let i=0;i<90;i++){const p=document.createElement('div');
+  p.style.cssText='position:fixed;top:-12px;width:9px;height:14px;z-index:99;pointer-events:none;left:'+Math.random()*100+'vw;background:hsl('+Math.random()*360+',90%,55%)';
+  document.body.appendChild(p);
+  if(!p.animate){p.remove();continue}
+  p.animate([{transform:'none'},{transform:'translate('+(Math.random()*120-60)+'px,105vh) rotate('+Math.random()*900+'deg)'}],{duration:1800+Math.random()*1500,easing:'ease-in'}).onfinish=()=>p.remove()}};
+ document.getElementById('calc').addEventListener('click',()=>{
+  // لا احتفال إذا فيه خانة ناقصة
+  const cells=[...document.querySelectorAll('#subjects input')];
+  if(!cells.length||cells.some(c=>c.value===''||(c.type==='number'&&(Number(c.value)<0||Number(c.value)>20&&c.dataset.k!=='coef'))))return;
+  const v=parseFloat(document.getElementById('average').textContent);
+  if(!Number.isFinite(v))return;
+  const good=v>=10;sound(good);
+  if(navigator.vibrate)navigator.vibrate(good?[100,60,100,60,300]:200);
+  if(good)party();
+  document.getElementById('average').closest('section').scrollIntoView({behavior:'smooth',block:'center'});
+ });
+})();
 </script></body></html>
