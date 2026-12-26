@@ -517,4 +517,24 @@ document.getElementById('share').onclick=async()=>{
  }),{threshold:0});
  document.querySelectorAll('main section.card').forEach(s=>io.observe(s));
 })();
+</script><script>
+(()=>{
+ const st=document.createElement('style');
+ st.textContent='button{transition:transform .15s}button:active{transform:scale(1.12)}';
+ document.head.appendChild(st);
+ const icons=[['رياضيات','📐'],['طبيعة','🌱'],['فيزيا','🧪'],['عربية','📖'],['فرنسية','🇫🇷'],['جليزية','🇬🇧'],['تاريخ','🌍'],['سلامية','🕌'],['علام','💻'],['تكنولوجيا','⚙️'],['بدنية','⚽'],['مازيغية','ⵣ']];
+ const root=document.getElementById('subjects');
+ function draw(){
+  root.querySelectorAll('.subject').forEach(el=>{
+   const name=el.querySelector('[data-k="name"]').value;
+   const icon=(icons.find(x=>name.includes(x[0]))||[0,'📘'])[1];
+   let tag=el.querySelector('.sicon');
+   if(!tag){tag=document.createElement('div');tag.className='sicon';tag.style.cssText='grid-column:1/-1;font-size:30px;text-align:center';el.prepend(tag)}
+   if(tag.textContent!==icon)tag.textContent=icon;
+  });
+ }
+ root.addEventListener('input',draw);
+ new MutationObserver(draw).observe(root,{childList:true});
+ draw();
+})();
 </script></body></html>
