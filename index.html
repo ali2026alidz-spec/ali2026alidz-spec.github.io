@@ -101,7 +101,7 @@ footer{text-align:center;color:#94a3b8;font-size:11px}.success-note{padding:11px
 <button class="primary" id="targetCalc" style="margin-top:10px">احسب علامة الاختبار المطلوبة</button>
 <div class="annualtotal" style="margin-top:10px"><span id="targetMessage">أدخل العلامات واحسب المعدل أولاً</span><strong id="targetResult">— / 20</strong></div>
 </section>
-<p class="formula">معدل المادة وفق الصيغة الحالية = (الفرض + التقويم + 2 × الاختبار) ÷ 4<br>المعدل الفصلي = مجموع (معدل المادة × المعامل) ÷ مجموع المعاملات</p>
+<p class="formula">معدل المادة وفق الصيغة الحالية = (الفرض + التقويم + 2 × الاختبار) ÷ 4، وإذا كانت أعمال تطبيقية: (الفرض + التقويم + الأعمال التطبيقية + 2 × الاختبار) ÷ 5<br>المعدل الفصلي = مجموع (معدل المادة × المعامل) ÷ مجموع المعاملات</p>
 <footer>حساب المعدل • النسخة السادسة</footer>
 </main>
 <script>
@@ -117,7 +117,8 @@ const term=()=>$('term').value,key=()=>store+'-'+term();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function persist(){try{localStorage.setItem(key(),JSON.stringify({subjects,level:$('level').value}))}catch(e){}}
 function getAnnual(){try{return JSON.parse(localStorage.getItem(annualStore)||'{}')}catch(e){return {}}}
-function averageOf(s){return (Number(s.quiz)+Number(s.activity)+2*Number(s.exam))/4}
+function hasTp(s){return s.tp!==undefined&&s.tp!==''}
+function averageOf(s){return (Number(s.quiz)+Number(s.activity)+(hasTp(s)?Number(s.tp):0)+2*Number(s.exam))/(hasTp(s)?5:4)}
 function updateAnnual(){
  let r=getAnnual();
  terms.forEach((t,i)=>$(`annual${i+1}`).textContent=Number.isFinite(r[t]?.average)?r[t].average.toFixed(2)+' / 20':'—');
@@ -191,7 +192,7 @@ function load(){
  render();resetResult();updateAnnual();updateDashboard();updateTargetSubjects();
 }
 function add(data={}){
- subjects.push({id:crypto.randomUUID?.()||String(Date.now()+Math.random()),name:data.name||'',quiz:data.quiz??'',activity:data.activity??'',exam:data.exam??'',coef:data.coef??1});
+ subjects.push({id:crypto.randomUUID?.()||String(Date.now()+Math.random()),name:data.name||'',quiz:data.quiz??'',activity:data.activity??'',exam:data.exam??'',tp:data.tp??'',coef:data.coef??1});
  render();persist();updateTargetSubjects();
 }
 function render(){
@@ -203,6 +204,7 @@ function render(){
   <div class="fields">
    <div><label>الفرض /20</label><input type="number" min="0" max="20" step=".25" inputmode="decimal" data-id="${s.id}" data-k="quiz" value="${s.quiz}" placeholder="0"></div>
    <div><label>التقويم /20</label><input type="number" min="0" max="20" step=".25" inputmode="decimal" data-id="${s.id}" data-k="activity" value="${s.activity}" placeholder="0"></div>
+   <div><label>أعمال تطبيقية /20</label><input type="number" min="0" max="20" step=".25" inputmode="decimal" data-id="${s.id}" data-k="tp" value="${s.tp??''}" placeholder="إذا كانت"></div>
    <div><label>الاختبار /20</label><input type="number" min="0" max="20" step=".25" inputmode="decimal" data-id="${s.id}" data-k="exam" value="${s.exam}" placeholder="0"></div>
    <div><label>المعامل</label><input type="number" min=".01" max="30" step=".5" inputmode="decimal" data-id="${s.id}" data-k="coef" value="${s.coef}" placeholder="1"></div>
   </div><div class="resultline"><span>معدل المادة</span><strong id="avg-${s.id}">— / 20</strong></div>`;
@@ -214,6 +216,7 @@ function resetResult(){$('resultTitle').textContent='معدل '+term();$('averag
 function sync(){document.querySelectorAll('[data-id][data-k]').forEach(el=>{let s=subjects.find(x=>x.id===el.dataset.id);if(s)s[el.dataset.k]=el.value})}
 function validate(s){
  if(!s.name.trim())return 'اكتب اسم كل مادة.';
+ if(hasTp(s)&&!(Number(s.tp)>=0&&Number(s.tp)<=20))return 'أدخل علامة من 0 إلى 20 في جميع الخانات.';
  for(let k of ['quiz','activity','exam']){let n=Number(s[k]);if(s[k]===''||!Number.isFinite(n)||n<0||n>20)return 'أدخل علامة من 0 إلى 20 في جميع الخانات.'}
  let c=Number(s.coef);if(s.coef===''||!Number.isFinite(c)||c<=0)return 'يجب أن يكون معامل المادة أكبر من صفر.';
  return '';
@@ -252,7 +255,7 @@ function calculateTarget(){
  }
  const thisCoef=Number(selected.coef), totalCoef=coefSum+thisCoef;
  const neededSubject=(target*totalCoef-otherWeighted)/thisCoef;
- const requiredExam=(4*neededSubject-Number(selected.quiz)-Number(selected.activity))/2;
+ const requiredExam=((hasTp(selected)?5:4)*neededSubject-Number(selected.quiz)-Number(selected.activity)-(hasTp(selected)?Number(selected.tp):0))/2;
  if(requiredExam<=0){$('targetMessage').textContent='علاماتك الحالية كافية لتحقيق المعدل المستهدف.';$('targetResult').textContent='0 / 20 أو أكثر'}
  else if(requiredExam>20){$('targetMessage').textContent='الهدف غير قابل للتحقيق في هذه المادة وحدها؛ حتى علامة 20 لن تكفي.';$('targetResult').textContent='أكثر من 20 / 20'}
  else{$('targetMessage').textContent='علامة الاختبار المطلوبة في '+selected.name+' لتحقيق معدل '+target.toFixed(2);$('targetResult').textContent=requiredExam.toFixed(2)+' / 20'}
@@ -286,7 +289,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 function paint(){
  const color=n=>Number.isFinite(n)?(n<10?'#ef4444':'#16a34a'):'';
  document.querySelectorAll('#average,[id^="avg-"]').forEach(el=>el.style.color=color(parseFloat(el.textContent)));
- document.querySelectorAll('input[data-k="quiz"],input[data-k="activity"],input[data-k="exam"]').forEach(el=>el.style.color=color(el.value===''?NaN:Number(el.value)));
+ document.querySelectorAll('input[data-k="quiz"],input[data-k="activity"],input[data-k="tp"],input[data-k="exam"]').forEach(el=>el.style.color=color(el.value===''?NaN:Number(el.value)));
 }
 new MutationObserver(paint).observe(document.body,{childList:true,subtree:true,characterData:true});
 document.addEventListener('input',paint);
@@ -455,11 +458,11 @@ document.getElementById('share').onclick=async()=>{
  function draw(){
   const rows=[...root.querySelectorAll('.subject')].map(el=>{
    const v=k=>{const x=el.querySelector('[data-k="'+k+'"]').value;return x===''?NaN:Number(x)};
-   return {name:el.querySelector('[data-k="name"]').value,quiz:v('quiz'),act:v('activity'),exam:v('exam'),coef:v('coef')};
+   return {name:el.querySelector('[data-k="name"]').value,quiz:v('quiz'),act:v('activity'),exam:v('exam'),tp:v('tp'),coef:v('coef')};
   });
   const total=rows.reduce((t,r)=>t+(r.coef>0?r.coef:0),0);
   const best=rows.filter(r=>[r.quiz,r.act,r.exam].every(n=>n>=0&&n<=20)&&r.coef>0&&r.exam<20)
-   .map(r=>{const add=Math.min(2,20-r.exam);return {...r,add,gain:add/2*r.coef/total,avg:(r.quiz+r.act+2*r.exam)/4}})
+   .map(r=>{const add=Math.min(2,20-r.exam);return {...r,add,gain:add*2/(r.tp>=0?5:4)*r.coef/total,avg:(r.quiz+r.act+(r.tp>=0?r.tp:0)+2*r.exam)/(r.tp>=0?5:4)}})
    .sort((a,b)=>b.gain-a.gain||a.avg-b.avg).slice(0,3);
   list.textContent='';
   const line=t=>{const p=document.createElement('p');p.className='hint';p.textContent=t;list.appendChild(p)};
@@ -483,7 +486,7 @@ document.getElementById('share').onclick=async()=>{
  document.getElementById('calc').addEventListener('click',()=>{
   // لا احتفال إذا فيه خانة ناقصة
   const cells=[...document.querySelectorAll('#subjects input')];
-  if(!cells.length||cells.some(c=>c.value===''||(c.type==='number'&&(Number(c.value)<0||Number(c.value)>20&&c.dataset.k!=='coef'))))return;
+  if(!cells.length||cells.some(c=>(c.value===''&&c.dataset.k!=='tp')||(c.type==='number'&&(Number(c.value)<0||Number(c.value)>20&&c.dataset.k!=='coef'))))return;
   const v=parseFloat(document.getElementById('average').textContent);
   if(!Number.isFinite(v))return;
   const good=v>=10;sound(good);
