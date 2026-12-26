@@ -537,4 +537,14 @@ document.getElementById('share').onclick=async()=>{
  new MutationObserver(draw).observe(root,{childList:true});
  draw();
 })();
+</script><script>
+(()=>{
+ const chart=document.getElementById('progressChart');
+ if(!chart||!Element.prototype.animate)return;
+ const grow=()=>chart.querySelectorAll('.chartbar').forEach((b,i)=>
+  b.animate([{height:'0px'},{height:b.style.height}],{duration:900,delay:i*200,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
+ new MutationObserver(grow).observe(chart,{childList:true});
+ if(window.IntersectionObserver)new IntersectionObserver(es=>{if(es[0].isIntersecting)grow()},{threshold:.5}).observe(chart);
+ else grow();
+})();
 </script></body></html>
