@@ -507,4 +507,14 @@ document.getElementById('share').onclick=async()=>{
    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.08)}catch(err){}
  },true);
 })();
+</script><script>
+(()=>{
+ if(!window.IntersectionObserver||!Element.prototype.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting&&!e.target.dataset.seen){e.target.dataset.seen=1;
+   e.target.animate([{opacity:0,transform:'translateY(45px) scale(.95)'},{opacity:1,transform:'none'}],{duration:550,easing:'cubic-bezier(.2,.8,.2,1)'})}
+  else if(!e.isIntersecting)delete e.target.dataset.seen;
+ }),{threshold:0});
+ document.querySelectorAll('main section.card').forEach(s=>io.observe(s));
+})();
 </script></body></html>
